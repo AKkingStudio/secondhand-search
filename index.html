@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Secondhand search</title>
+<meta name="claude:search" content="A one-box search launcher for used goods. Type an item, ZIP code and price range once, then tap a price tag to open that search on Facebook Marketplace, Craigslist or OfferUp. Keeps a list of saved searches in the browser. Styled like an orange yard sale sign. Also known as a marketplace search tool or classifieds search.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--sign:#ff7a1a;--ink:#1c1410;--on:#1c1410;--bg:#fff;--card:#fff;--line:#8d7a6d;--hot:#c2185b}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--sign:#b8480a;--ink:#fff4ea;--on:#fff;--bg:#1d1613;--card:#2b211c;--line:#8b7668;--hot:#ff8fb8}}
+:root[data-theme=dark]{color-scheme:dark;--sign:#b8480a;--ink:#fff4ea;--on:#fff;--bg:#1d1613;--card:#2b211c;--line:#8b7668;--hot:#ff8fb8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:hidden}
+.in{max-width:900px;margin:auto;padding:0 max(16px,4vw)}
+h1,h2{font-weight:800;line-height:1.05;margin:0}h2{font-size:26px}
+button,input,select{font:inherit;color:inherit;min-height:46px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.sign{background:var(--sign);color:var(--on);padding:26px 0 30px}
+.sign h1{font-size:36px;margin-bottom:16px}
+label{font-weight:500;font-size:15px;display:block}
+input,select{display:block;width:100%;margin-top:4px;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:16px}
+#q{font-size:20px;min-height:56px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.row .w{grid-column:span 2}
+.chips{display:flex;flex-wrap:wrap;margin:8px -4px 0}.chips button{margin:4px}
+.chips button{border:2px solid currentColor;background:none;border-radius:99px;padding:4px 14px;min-height:44px;font-weight:500}
+.chk{display:flex;align-items:center;min-height:46px;margin-top:8px}
+.chk input{width:24px;height:24px;min-height:0;margin:0 10px 0 0;flex:none;accent-color:#1c1410}
+@media(min-width:640px){.row{grid-template-columns:repeat(5,minmax(0,1fr))}.row .w{grid-column:auto}}
+</style>
+<header class="sign"><form class="in" id="f">
+<h1>Secondhand search</h1>
+<label for="q">What are you looking for?<input id="q" type="search" placeholder="Leave empty to browse everything" autocomplete="off" enterkeyhint="done"></label>
+<div class="chips" id="chips"></div>
+<div class="row">
+<label for="zip">ZIP code<input id="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code"></label>
+<label for="mi">Within<select id="mi"><option value="5">5 miles</option><option value="10">10 miles</option><option value="20">20 miles</option><option value="30" selected>30 miles</option><option value="50">50 miles</option><option value="100">100 miles</option></select></label>
+<label for="lo">Lowest price $<input id="lo" inputmode="numeric" placeholder="0"></label>
+<label for="hi">Highest price $<input id="hi" inputmode="numeric" placeholder="Any"></label>
+<label for="sort" class="w">Show first<select id="sort"><option value="new">Newest</option><option value="low">Cheapest</option><option value="best">Best match</option></select></label>
+</div>
+<label class="chk" for="today"><input type="checkbox" id="today">Only listed in the last day</label>
+</form></header>
+
+<style>
+main.in{padding-top:26px;padding-bottom:50px}
+.tags{display:grid;gap:14px;margin:14px 0 18px}
+.tag{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:92px;padding:14px 18px 14px 20px;color:#fff;text-decoration:none;background:var(--c);border-radius:46px 10px 10px 46px}
+.tag i{width:22px;height:22px;border-radius:50%;background:var(--bg);box-shadow:0 0 0 4px #ffffff66}
+.tag b{display:block;font-size:21px;line-height:1.15}.tag small{font-size:14px;line-height:1.35;display:block;margin-top:3px}
+.tag u{text-decoration:none;font-weight:700;font-size:15px}
+@media(min-width:640px){.tags{grid-template-columns:repeat(3,minmax(0,1fr))}.tag{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;border-radius:60px 60px 10px 10px;align-content:start;padding:18px 14px}}
+.save{width:100%;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;min-height:52px}
+#msg{min-height:24px;margin:8px 0 22px;font-weight:500;color:var(--hot)}
+.sv{list-style:none;margin:10px 0 28px;padding:0}
+.sv li{border-top:2px solid var(--line);padding:14px 0}
+.sv p{margin:0 0 8px}.sv b{font-size:18px}
+.go{display:flex;flex-wrap:wrap;margin:0 -4px}.go a,.go button{margin:4px}
+.go a,.go button{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border-radius:8px;font-size:15px;font-weight:500;text-decoration:none}
+.go a{background:var(--c);color:#fff}.go button{background:none;border:2px solid var(--line)}
+.know{padding-left:20px;max-width:65ch}.know li{margin:8px 0}
+</style>
+<main class="in">
+<h2 id="head">Open your search</h2>
+<div class="tags" id="tags"></div>
+<button class="save" id="save" type="button">Save this search</button>
+<p id="msg" role="status"></p>
+<h2>Saved searches</h2>
+<ul class="sv" id="sv"></ul>
+<h2>How each site handles it</h2>
+<ul class="know">
+<li><b>Facebook Marketplace</b> needs you signed in. It uses the location and distance saved in your Facebook account, not the ZIP code here.</li>
+<li><b>Craigslist</b> uses everything you enter here, including ZIP code and distance.</li>
+<li><b>OfferUp</b> uses its own location setting. Tap the location next to its search bar once to set it. It has no “last day” filter here, so pick Newest instead.</li>
+<li>Saved searches stay in this browser on this device.</li>
+</ul>
+</main>
+
+<script>{
+const $=i=>document.getElementById(i),ids=['q','zip','mi','lo','hi','sort','today'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const num=v=>String(v||'').replace(/\D/g,'');
+const url=(base,o)=>{const p=new URLSearchParams();for(const k in o)if(o[k]!==''&&o[k]!=null&&o[k]!==false)p.set(k,o[k]);return base+(!String(p)?'':'?'+p)};
+const sites=[
+ {n:'Facebook Marketplace',s:'Facebook',c:'#1556b8',
+  u:x=>x.q?url('https://www.facebook.com/marketplace/search/',{query:x.q,minPrice:x.lo,maxPrice:x.hi,sortBy:{new:'creation_time_descend',low:'price_ascend',best:'best_match'}[x.sort],daysSinceListed:x.today&&1}):'https://www.facebook.com/marketplace/',
+  d:()=>'Uses your Facebook location'},
+ {n:'Craigslist',s:'Craigslist',c:'#6a1b9a',
+  // Craigslist corrects the city itself from the ZIP code, so the city in the path is only a placeholder.
+  u:x=>x.zip.length===5?url('https://www.craigslist.org/search/city/seattle-wa',{cat:'sss',query:x.q,postal:x.zip,radius:x.mi,min_price:x.lo,max_price:x.hi,sort:{new:'date',low:'priceasc',best:x.q?'rel':'date'}[x.sort],postedToday:x.today&&1}):'',
+  d:x=>x.zip.length===5?`Within ${x.mi} miles of ${x.zip}`:'Enter your ZIP code first'},
+ {n:'OfferUp',s:'OfferUp',c:'#00704f',
+  u:x=>x.q?url('https://offerup.com/search',{q:x.q,PRICE_MIN:x.lo,PRICE_MAX:x.hi,SORT:{new:'-posted',low:'price',best:''}[x.sort]}):'https://offerup.com/',
+  d:()=>'Uses your OfferUp location'}];
+const read=()=>({q:$('q').value.trim(),zip:num($('zip').value).slice(0,5),mi:$('mi').value,lo:num($('lo').value),hi:num($('hi').value),sort:$('sort').value,today:$('today').checked});
+const fill=x=>{for(const i of ids)if(x&&x[i]!=null)i==='today'?$(i).checked=!!x[i]:$(i).value=x[i]};
+const price=x=>x.lo&&x.hi?`$${x.lo} to $${x.hi}`:x.hi?`up to $${x.hi}`:x.lo?`$${x.lo} and up`:'any price';
+let saved=load('sh-saved',[]);if(!Array.isArray(saved))saved=[];
+const draw=()=>{const x=read();
+ $('head').textContent=x.q?`Look for “${x.q}” on`:'Browse everything on';
+ $('tags').innerHTML=sites.map(s=>{const u=s.u(x);return `<a class="tag" style="--c:${s.c}" href="${esc(u||'#zip')}" ${u?'target="_blank" rel="noopener"':'data-zip'}><i></i><span><b>${s.n}</b><small>${esc(s.d(x))}</small></span><u>${u?'Open':'Add ZIP'}</u></a>`}).join('');
+ store('sh-form',x)};
+const list=()=>{$('sv').innerHTML=saved.length?saved.map((x,i)=>`<li><p><b>${esc(x.q)}</b><br>${esc(price(x))}${x.zip?', near '+esc(x.zip):''}</p><div class="go">${sites.map(s=>{const u=s.u(x);return u?`<a style="--c:${s.c}" href="${esc(u)}" target="_blank" rel="noopener">${s.s}</a>`:''}).join('')}<button type="button" data-e="${i}">Edit</button><button type="button" data-d="${i}">Remove</button></div></li>`).join(''):'<li>Nothing saved yet. Save a search to check all three sites again later without retyping it.</li>'};
+$('chips').innerHTML=['Couch','Bike','Tools','Car parts','Dresser','TV'].map(c=>`<button type="button">${c}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){$('q').value=b.textContent;draw()}};
+$('f').oninput=()=>{$('msg').textContent='';draw()};$('f').onchange=draw;
+$('f').onsubmit=e=>{e.preventDefault();document.activeElement.blur();$('head').scrollIntoView({block:'start'})};
+$('tags').onclick=e=>{if(e.target.closest('[data-zip]')){e.preventDefault();$('zip').focus()}};
+$('save').onclick=()=>{const x=read();
+ if(!x.q){$('msg').textContent='Type what you’re looking for first.';$('q').focus();return}
+ const k=JSON.stringify(x);if(saved.some(s=>JSON.stringify(s)===k)){$('msg').textContent='You already saved this search.';return}
+ saved.unshift(x);const ok=store('sh-saved',saved);list();$('msg').textContent=ok?'Saved.':'Added, but this browser won’t keep it after you close the page.'};
+let undo=null;
+$('msg').onclick=e=>{if(e.target.closest('button')&&undo){saved.splice(undo.i,0,undo.x);undo=null;store('sh-saved',saved);list();$('msg').textContent='Put back.'}};
+$('sv').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.e){fill(saved[b.dataset.e]);draw();scrollTo(0,0)}
+ else{const i=+b.dataset.d;undo={i,x:saved.splice(i,1)[0]};store('sh-saved',saved);list();$('msg').innerHTML='Removed. <button type="button">Undo</button>';$('msg').scrollIntoView({block:'center'})}};
+const start=d=>{fill(load('sh-form',null));fill(d&&d.form);draw();list()};
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({form:read()}));
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
+}</script>
+</body></html>
